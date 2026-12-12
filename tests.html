@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>B3D Tests</title>
+<h1>B3D Tests</h1><pre id="log"></pre><script src="calc.js"></script>
+<script>
+const log=document.getElementById('log')
+const rates={wage:60,machine:2,watts:500,energy:1,waste:0,setup:10,delivery:5,margin:20,vat:23}
+const m={qty:2,grams:100,kg:20,hours:2,prep:3,minutes:5,extra:1,print:0,post:0}
+function check(label,value,expected){
+ log.textContent+=(Math.abs(value-expected)<1e-8?'PASS ':'FAIL ')+label+' '+value+' / '+expected+'\n'
+}
+for(let i=0;i<4;i++){rates['print'+i]=i*10;rates['post'+i]=i*20}
+const run=(models=[m],r=rates)=>calculate({models,rates:r})
+const a=run()
+check('Cost',a.cost,47)
+check('Margin',a.net,58.75)
+check('VAT',a.tax,13.51)
+check('Gross',a.total,72.26)
+check('Shared setup',run([m,m]).cost,79)
+check('Waste',run([m],{...rates,waste:10}).cost,47.4)
+for(let i=0;i<4;i++){
+ check('Print '+i,run([{...m,print:i}]).cost,47+2*i)
+ check('Finish '+i,run([{...m,post:i}]).cost,47+2*i)
+}
+for(const key of ['qty','margin']){
+ let rejected=false
+ try{run([{...m,qty:key==='qty'?1.5:1}],{...rates,margin:key==='margin'?100:0})}catch(e){rejected=e.message===key}
+ check('Reject '+key,+rejected,1)
+}
+</script>

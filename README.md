@@ -1,0 +1,18 @@
+# B3D Print Studio
+
+Slovenská a anglická webová kalkulačka pre filamentovú tlač. Predvolené údaje sú ukážkové. Pred ponukou uprav sadzby, rezervy a DPH podľa svojich podmienok.
+
+## Windows
+Rozbaľ celý ZIP. Start.cmd otvorí index.html v predvolenom prehliadači bez inštalácie. Test.cmd otvorí 16 kontrol výpočtu, všetky majú ukázať PASS. Ak máš zakázané lokálne stránky, použi lokálny HTTP server.
+
+## iPhone / iPad
+Na PC s Pythonom 3 v dôveryhodnej súkromnej Wi-Fi spusti iPhone.cmd. V Safari na tej istej sieti otvor vypísanú adresu počítača (pri viacerých adresách vyber IPv4 Wi-Fi z ipconfig). Firewall povoľ len pre súkromnú sieť. Server sprístupní súbory aplikácie cez HTTP na porte 8123 na všetkých rozhraniach. Ukonči Ctrl+C. Alternatívou je statický HTTPS hosting index.html, style.css, calc.js a ui.js a voľba Pridať na plochu v Safari.
+
+## Výpočet
+- Na kus zadaj gramy vrátane podpôr a čas v desatinných hodinách. Pri spoločnej podložke rozdeľ celkový čas a hmotnosť medzi kusy.
+- Materiál vrátane odpadu, elektrina, stroj a obsluha tvoria základ rezervy tlače. Dokončovanie navyšuje len cenu minút dokončovania. Doplnky a obal sa účtujú na kus.
+- Príprava a doprava sa účtujú raz. Cena bez DPH = náklady zaokrúhlené na centy / (1 − marža / 100). Marža sa vzťahuje aj na dopravu. DPH sa počíta zo zaokrúhlenej ceny bez dane. Zobrazené čiastky sa môžu pre zaokrúhlenie líšiť o centy.
+- Posledná platná kalkulácia sa ukladá lokálne podľa adresy a prehliadača. Žiadna synchronizácia. Pri file:// závisí dostupnosť úložiska od prehliadača. PDF je interné, obsahuje zisk aj náklady.
+
+## English
+Extract the ZIP and open Start.cmd or index.html. Test.cmd runs 16 browser checks. For Safari use iPhone.cmd with Python 3 on a trusted private network and open the printed Wi-Fi address. Stop with Ctrl+C. Example rates only. Enter per-unit weights and decimal hours. Order setup and delivery apply once. Net price equals cost divided by one minus the margin fraction. Only the latest valid estimate is stored locally. Printed reports include profit.

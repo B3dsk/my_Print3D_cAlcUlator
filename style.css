@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f2;color:#182f2a;font:15px/1.45 system-ui,sans-serif}
+header{background:white;border-bottom:1px solid #dfe6e2}
+main,header .row{width:min(1140px,93%);margin:auto}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+header .row{height:74px;justify-content:start}
+strong{font-size:23px;letter-spacing:-1px}
+#lang{margin-left:auto}
+h1{font-size:clamp(23px,4vw,36px);letter-spacing:-1px;margin:28px 0}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:24px;align-items:start}
+section,aside,details{background:white;border:1px solid #dde4de;border-radius:20px;padding:22px;margin-bottom:15px}
+aside{position:sticky;top:12px;padding:0;overflow:hidden}
+.hero{background:#103d35;color:white;padding:25px;position:relative;isolation:isolate}
+.hero svg{position:absolute;right:-20px;top:-18px;z-index:-1;opacity:.38}
+big{display:block;color:#cefa82;font-size:clamp(30px,4vw,44px);font-weight:650;letter-spacing:-1px;overflow-wrap:anywhere}
+article{padding:22px}
+article .row{margin:9px 0;font-size:14px}
+.bar{display:flex;height:12px;border-radius:10px;overflow:hidden;margin:16px 0}
+i{display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:8px}
+hr{border:none;border-top:1px solid #dde4de;margin:18px 0}
+button,input,select{font:inherit;color:inherit;padding:10px 12px;border-radius:10px;border:1px solid #d6dfdb;background:#fafbf9;min-width:0}
+input,select{display:block;width:100%;margin-top:5px;font-size:16px;color:#102d25}
+button,summary{cursor:pointer;font-weight:600}
+button:hover,button:focus{background:#dff5cd}
+button.primary{background:#146550;color:white;border:0;width:100%;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+label,footer,p{color:#516860;font-size:13px}
+h3{margin:0;font-size:17px}
+small{font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+footer{padding-bottom:30px}
+input:invalid{border-color:#b53424}
+@media(max-width:800px){.layout{display:flex;flex-direction:column;gap:0}form,aside{width:100%}section,details{padding:16px}aside{position:static}label{display:flex;flex-direction:column;justify-content:end}#pdf{font-size:13px}}
+@media print{header,button,form,footer,h1{display:none}.layout{display:block}aside{position:static}.hero,big{background:white;color:black}.hero svg{display:none}}
