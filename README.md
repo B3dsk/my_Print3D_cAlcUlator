@@ -21,3 +21,8 @@ Extract the ZIP and open Start.cmd or index.html. Test.cmd runs 16 browser check
 Klepni na názov filamentu pri modeli. Filtruj typ alebo hľadaj značku, farbu a priemer. Zobrazí sa prvých 60 zhôd, zoznam zúžiš ďalším slovom. Môžeš pridať vlastný názov a cenu. Filter „Môj cenník“ obsahuje uložené ceny na tomto zariadení. Cena sa zapamätá pri úprave €/kg aj pri prepočte ceny cievky podľa čistej hmotnosti bez obalu. Ostatné modely si ponechajú pôvodnú cenu, kým filament znova nevyberieš.
 
 [SpoolmanDB](https://donkie.github.io/SpoolmanDB/filaments.json) • 10 058 variantov, 87 výrobcov, 89 označení materiálov. Offline snapshot, MIT license included in catalog.js. Approximate EUR/kg defaults (≈) are B3D examples, not retailer quotes. Check purchase prices before quoting. For static hosting include catalog.js and filament.js.
+
+### Vlastný filament / Custom filament
+**＋ Pridať vlastný filament** → názov, cena celého balenia v eurách a čistá hmotnosť v gramoch. Napríklad 18 € za 750 g znamená 24 €/kg. Spotreba na kus je samostatný údaj. Rôzne gramáže pod rovnakým názvom nájdeš v „Môj cenník“ oddelene. Pri rovnakom názve a gramáži sa aktualizuje cena.
+
+**＋ Add custom filament** → enter the name, total package price and net grams excluding the spool. Different package sizes are separate entries in My price list. Reusing the same name and weight updates the price.

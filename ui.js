@@ -64,7 +64,7 @@ form.oninput=({target:e})=>{
  const section=e.closest('section')
  const obj=section?data.models[section.dataset.index]:data.rates
  obj[e.name]=e.name==='name'?e.value:Number(e.value)
- if(e.name==='kg'&&e.validity.valid){obj.source='manual';data.prices[obj.fid]=obj.kg;showMaterial(section,obj)}
+ if(e.name==='kg'&&e.validity.valid){obj.source='manual';obj.pack=null;delete data.packs[obj.fid];data.prices[obj.fid]=obj.kg;showMaterial(section,obj)}
  if(update()&&!section&&/^(print|post)/.test(e.name)){
  const k=e.name.slice(0,-1),i=Number(e.name.slice(-1))
  form.querySelectorAll('select[name='+k+']').forEach(s=>s.options[i].text=t(levels[i])+' (+'+e.value+'%)')
