@@ -10,7 +10,7 @@ jobs:
   launcher:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - shell: powershell
         run: |
           $env:B3D_TEST='1'

@@ -47,7 +47,7 @@ try {
     }
     if ($html -match '<script[^>]+src=|<link rel="stylesheet"' -or $html -notmatch 'const catalog=') { throw 'Missing assets' }
     [IO.File]::WriteAllText($temp, $html + $marker)
-    if ([IO.File]::Exists($target)) { [IO.File]::Replace($temp,$target,$null) }
+    if ([IO.File]::Exists($target)) { [IO.File]::Replace($temp,$target,($target + ".bak")) }
     else { [IO.File]::Move($temp,$target) }
 } catch {
     Write-Warning $_.Exception.Message
