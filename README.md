@@ -16,3 +16,8 @@ Na PC s Pythonom 3 v dôveryhodnej súkromnej Wi-Fi spusti iPhone.cmd. V Safari 
 
 ## English
 Extract the ZIP and open Start.cmd or index.html. Test.cmd runs 16 browser checks. For Safari use iPhone.cmd with Python 3 on a trusted private network and open the printed Wi-Fi address. Stop with Ctrl+C. Example rates only. Enter per-unit weights and decimal hours. Order setup and delivery apply once. Net price equals cost divided by one minus the margin fraction. Only the latest valid estimate is stored locally. Printed reports include profit.
+
+## Filamenty • v1.2
+Klepni na názov filamentu pri modeli. Filtruj typ alebo hľadaj značku, farbu a priemer. Zobrazí sa prvých 60 zhôd, zoznam zúžiš ďalším slovom. Môžeš pridať vlastný názov a cenu. Filter „Môj cenník“ obsahuje uložené ceny na tomto zariadení. Cena sa zapamätá pri úprave €/kg aj pri prepočte ceny cievky podľa čistej hmotnosti bez obalu. Ostatné modely si ponechajú pôvodnú cenu, kým filament znova nevyberieš.
+
+[SpoolmanDB](https://donkie.github.io/SpoolmanDB/filaments.json) • 10 058 variantov, 87 výrobcov, 89 označení materiálov. Offline snapshot, MIT license included in catalog.js. Approximate EUR/kg defaults (≈) are B3D examples, not retailer quotes. Check purchase prices before quoting. For static hosting include catalog.js and filament.js.

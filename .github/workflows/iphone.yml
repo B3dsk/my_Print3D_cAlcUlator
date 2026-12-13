@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p Payload/B3D.app
-          cp index.html ui.js calc.js style.css ios/Info.plist Payload/B3D.app/
+          cp index.html catalog.js filament.js ui.js calc.js style.css ios/Info.plist Payload/B3D.app/
           xcrun --sdk iphoneos swiftc -swift-version 5 -target arm64-apple-ios15.0 -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" ios/main.swift -o Payload/B3D.app/B3D
           xcrun actool ios/Assets.xcassets --compile Payload/B3D.app --platform iphoneos --minimum-deployment-target 15.0 --target-device iphone --app-icon AppIcon --output-partial-info-plist icons.plist
           /usr/libexec/PlistBuddy -c "Merge icons.plist" Payload/B3D.app/Info.plist

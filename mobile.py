@@ -6,7 +6,7 @@ class App(SimpleHTTPRequestHandler):
     def send_head(self):
         if self.path == '/':
             self.path = '/index.html'
-        if self.path not in ('/index.html', '/style.css', '/ui.js', '/calc.js', '/tests.html'):
+        if self.path not in ('/index.html', '/style.css', '/ui.js', '/catalog.js', '/filament.js', '/calc.js', '/tests.html'):
             self.send_error(404)
             return
         return super().send_head()
