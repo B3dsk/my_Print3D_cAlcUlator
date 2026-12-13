@@ -122,11 +122,6 @@ function choose(section,m,adding=false){
   m.source=source
   if(source!=='estimate')data.prices[m.fid]=m.kg
   section.querySelector('[name=kg]').value=+m.kg.toFixed(4)
-  const add=document.createElement('button')
-  add.type='button'
-  add.textContent=t('＋ Pridať vlastný filament|＋ Add custom filament')
-  add.onclick=()=>choose(section,m,true)
-  box.append(add)
   showMaterial(section,m)
   update()
   hidePicker()
