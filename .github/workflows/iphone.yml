@@ -1,0 +1,22 @@
+name: B3D iPhone
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ios/**', '.github/workflows/iphone.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p Payload/B3D.app
+          cp index.html ui.js calc.js style.css ios/Info.plist Payload/B3D.app/
+          xcrun --sdk iphoneos swiftc -swift-version 5 -target arm64-apple-ios15.0 -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" ios/main.swift -o Payload/B3D.app/B3D
+          zip -qr B3D-unsigned.ipa Payload
+          unzip -t B3D-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: B3D-unsigned
+          path: B3D-unsigned.ipa
