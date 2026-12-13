@@ -1,7 +1,7 @@
 @echo off
 setlocal
-set "app=%LOCALAPPDATA%\B3DPrintStudio\71a2661"
-set "src=https://raw.githubusercontent.com/B3dsk/my_Print3D_cAlcUlator/71a26611d4b844c9b869d8627841bbe07e892575"
+set "app=%LOCALAPPDATA%\B3DPrintStudio\dd214cf"
+set "src=https://raw.githubusercontent.com/B3dsk/my_Print3D_cAlcUlator/dd214cfc55b1ebb52bef89ba16107fbd45a93654"
 if not exist "%app%\" mkdir "%app%" || goto fail
 for %%F in (style.css calc.js ui.js index.html) do (
     if not exist "%app%\%%F" (
