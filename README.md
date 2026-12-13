@@ -26,3 +26,8 @@ Klepni na názov filamentu pri modeli. Filtruj typ alebo hľadaj značku, farbu 
 **＋ Pridať vlastný filament** → názov, cena celého balenia v eurách a čistá hmotnosť v gramoch. Napríklad 18 € za 750 g znamená 24 €/kg. Spotreba na kus je samostatný údaj. Rôzne gramáže pod rovnakým názvom nájdeš v „Môj cenník“ oddelene. Pri rovnakom názve a gramáži sa aktualizuje cena.
 
 **＋ Add custom filament** → enter the name, total package price and net grams excluding the spool. Different package sizes are separate entries in My price list. Reusing the same name and weight updates the price.
+
+## Marža a rezerva / Margin and reserve
+Nad prvým modelom uprav cieľovú maržu (0 až 99,99 %) a voliteľnú rezervu zákazky (predvolene 0 %). Rezerva sa počíta raz z celkových nákladov vrátane dopravy a rezervy na náročnosť tlače. Pri nákladoch 100 €, rezerve 10 % a marži 20 % je cena bez DPH 137,50 € a plánovaný zisk 27,50 €.
+
+The optional order reserve applies once to all costs including shipping and print risk. Target margin is profit as a percentage of the selling price before VAT.

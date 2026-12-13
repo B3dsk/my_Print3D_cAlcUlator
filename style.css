@@ -43,3 +43,7 @@ dialog label{display:block;margin-top:6px}
 dialog .grid{margin:0}
 #hint,#items{overflow-wrap:anywhere}
 dialog:not([open]){display:none}dialog[open]{position:fixed;inset:0;margin:auto;overflow:auto;z-index:10}
+.pricing{padding:18px 22px;background:#e6f3eb;border:1px solid #b5d5c6;border-radius:20px;margin-bottom:15px}
+.pricing label{font-weight:600;color:#164939}
+.pricing input{background:white}
+#preview{font-weight:700;color:#146550;overflow-wrap:anywhere}

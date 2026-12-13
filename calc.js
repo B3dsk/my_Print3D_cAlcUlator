@@ -15,9 +15,12 @@ function calculate({models, rates:r}) {
     const finish=m.minutes*r.wage/60*(1+r['post'+m.post]/100)+m.extra
     ;[...base,risk,finish].forEach((v,i)=>sums[i]+=v*m.qty)
   }
-  if(r.margin>=100) throw Error('margin')
+  if(!Number.isFinite(r.margin)||r.margin<0||r.margin>=100) throw Error('margin')
   const cents=n=>Math.round((n+Number.EPSILON)*100)
-  const cost=cents(sums.reduce((a,b)=>a+b,0))
+  const baseCost=cents(sums.reduce((a,b)=>a+b,0))
+  const reserve=Math.round(baseCost*(r.reserve??0)/100)
+  sums.push(reserve/100)
+  const cost=baseCost+reserve
   const net=Math.round(cost/(1-r.margin/100))
   const tax=Math.round(net*r.vat/100)
   if(!Number.isSafeInteger(net+tax))throw Error('total')
