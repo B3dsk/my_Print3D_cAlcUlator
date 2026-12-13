@@ -3,7 +3,7 @@
 Slovenská a anglická webová kalkulačka pre filamentovú tlač. Predvolené údaje sú ukážkové. Pred ponukou uprav sadzby, rezervy a DPH podľa svojich podmienok.
 
 ## Windows
-Rozbaľ celý ZIP. Start.cmd otvorí index.html v predvolenom prehliadači bez inštalácie. Test.cmd otvorí 16 kontrol výpočtu, všetky majú ukázať PASS. Ak máš zakázané lokálne stránky, použi lokálny HTTP server.
+Stačí Start.cmd. Pri štarte skontroluje main na GitHube. Prvé spustenie potrebuje internet. Potom funguje aj offline. Lokálna kópia v %LOCALAPPDATA%\B3DPrintStudio\8213e05 zachováva cestu verzie 1.3. Ďalšie súbory vrátane Test.cmd sú voliteľné. Test.cmd otvorí 16 kontrol výpočtu, všetky majú ukázať PASS. Ak máš zakázané lokálne stránky, použi lokálny HTTP server.
 
 ## iPhone / iPad
 Na PC s Pythonom 3 v dôveryhodnej súkromnej Wi-Fi spusti iPhone.cmd. V Safari na tej istej sieti otvor vypísanú adresu počítača (pri viacerých adresách vyber IPv4 Wi-Fi z ipconfig). Firewall povoľ len pre súkromnú sieť. Server sprístupní súbory aplikácie cez HTTP na porte 8123 na všetkých rozhraniach. Ukonči Ctrl+C. Alternatívou je statický HTTPS hosting index.html, style.css, calc.js a ui.js a voľba Pridať na plochu v Safari.
@@ -15,7 +15,7 @@ Na PC s Pythonom 3 v dôveryhodnej súkromnej Wi-Fi spusti iPhone.cmd. V Safari 
 - Posledná platná kalkulácia sa ukladá lokálne podľa adresy a prehliadača. Žiadna synchronizácia. Pri file:// závisí dostupnosť úložiska od prehliadača. PDF je interné, obsahuje zisk aj náklady.
 
 ## English
-Extract the ZIP and open Start.cmd or index.html. Test.cmd runs 16 browser checks. For Safari use iPhone.cmd with Python 3 on a trusted private network and open the printed Wi-Fi address. Stop with Ctrl+C. Example rates only. Enter per-unit weights and decimal hours. Order setup and delivery apply once. Net price equals cost divided by one minus the margin fraction. Only the latest valid estimate is stored locally. Printed reports include profit.
+Save Start.cmd alone. It checks main on launch and caches the calculator for offline use. Test.cmd runs 16 browser checks. For Safari use iPhone.cmd with Python 3 on a trusted private network and open the printed Wi-Fi address. Stop with Ctrl+C. Example rates only. Enter per-unit weights and decimal hours. Order setup and delivery apply once. Net price equals cost divided by one minus the margin fraction. Only the latest valid estimate is stored locally. Printed reports include profit.
 
 ## Filamenty • v1.2
 Klepni na názov filamentu pri modeli. Filtruj typ alebo hľadaj značku, farbu a priemer. Zobrazí sa prvých 60 zhôd, zoznam zúžiš ďalším slovom. Môžeš pridať vlastný názov a cenu. Filter „Môj cenník“ obsahuje uložené ceny na tomto zariadení. Cena sa zapamätá pri úprave €/kg aj pri prepočte ceny cievky podľa čistej hmotnosti bez obalu. Ostatné modely si ponechajú pôvodnú cenu, kým filament znova nevyberieš.

@@ -1,0 +1,31 @@
+name: Windows launcher
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['Start.cmd', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: |
+          $env:B3D_TEST='1'
+          $env:LOCALAPPDATA=Join-Path $env:RUNNER_TEMP 'B3D test'
+          $file=Join-Path $env:LOCALAPPDATA 'B3DPrintStudio\8213e05\index.html'
+          .\Start.cmd
+          if (!(Test-Path $file)) {throw 'No file'}
+          $html=[IO.File]::ReadAllText($file)
+          if (!$html.Contains($env:GITHUB_SHA)) {throw 'Missing SHA'}
+          [IO.File]::WriteAllText($file, 'old')
+          .\Start.cmd
+          if ([IO.File]::ReadAllText($file) -ne $html) {throw 'Update failed'}
+          $time=(Get-Item $file).LastWriteTimeUtc
+          .\Start.cmd
+          if ((Get-Item $file).LastWriteTimeUtc -ne $time) {throw 'Redundant update'}
+          (Get-Content Start.cmd -Raw).Replace('https://api.github.com','https://127.0.0.1:1') | Set-Content 'offline test.cmd' -Encoding ASCII
+          & '.\offline test.cmd'
+          if ($LASTEXITCODE -or [IO.File]::ReadAllText($file) -ne $html) {throw 'Offline fallback failed'}
