@@ -22,7 +22,7 @@ function mountFilaments(){
   const box=document.createElement('div')
   box.className='material'
   box.innerHTML='<small>Filament</small><button type="button"></button><p></p>'
-  section.querySelector('.grid').before(box)
+  section.querySelector('.materials').prepend(box)
   box.querySelector('button').onclick=()=>choose(section,m)
   const add=document.createElement('button')
   add.type='button'
@@ -38,7 +38,7 @@ function showMaterial(section,m){
  box.querySelector('p').textContent=({estimate:t('Orientačný odhad podľa materiálu|Indicative material estimate'),manual:t('Vlastná cena|Custom price'),saved:t('Cena z môjho cenníka|My saved price')})[m.source]+' · '+m.kg.toLocaleString(document.documentElement.lang)+' €/kg'
  if(m.pack)box.querySelector('p').textContent+=' · '+m.pack.price.toLocaleString(document.documentElement.lang)+' € / '+m.pack.g+' g'
 }
-function choose(section,m,adding=false){
+function choose(section,m,adding=false,done=null){
  const saved=id=>Object.prototype.hasOwnProperty.call(data.prices,id)
  picker.innerHTML=`<div class="row"><h3>${t('Výber filamentu|Choose filament')}</h3><button id="closePicker">×</button></div>
  <div id="browse"><input id="query" type="search" placeholder="${t('Značka, typ, farba…|Brand, type, color…')}">
@@ -50,6 +50,7 @@ function choose(section,m,adding=false){
  <p id="hint"></p><button class="primary" id="applyPrice">${t('Použiť a uložiť cenu|Apply and save price')}</button>`
  $('closePicker').onclick=()=>hidePicker()
  $('type').add(new Option(t('Všetky materiály|All materials'),''))
+ $('type').add(new Option(t('Obľúbené|Favorites'),'stars'))
  $('type').add(new Option(t('Môj cenník|My price list'),'*'))
  for(const type of types.slice().sort())$('type').add(new Option(type,type))
  let selected,source
@@ -74,7 +75,7 @@ function choose(section,m,adding=false){
  function list(){
   const words=$('query').value.toLowerCase().trim().split(/\s+/)
   const filter=$('type').value
-  const rows=[...stock.values()].filter(row=>(!filter||(filter==='*'?saved(row[0]):filter===row[2]))&&words.every(w=>titleOf(row).toLowerCase().includes(w)))
+  const rows=[...stock.values()].filter(row=>(!filter||(filter==='stars'?data.stars.includes(row[0]):filter==='*'?saved(row[0]):filter===row[2]))&&words.every(w=>titleOf(row).toLowerCase().includes(w)))
   $('matches').textContent=t('Výsledky|Results')+' '+Math.min(rows.length,60)+' / '+rows.length+' · SpoolmanDB + B3D'
   $('choices').replaceChildren()
   for(const row of rows.slice(0,60)){
@@ -121,6 +122,7 @@ function choose(section,m,adding=false){
   if(source!=='estimate')data.packs[m.fid]=m.pack
   m.source=source
   if(source!=='estimate')data.prices[m.fid]=m.kg
+  if(done){hidePicker();done(m);return}
   section.querySelector('[name=kg]').value=+m.kg.toFixed(4)
   showMaterial(section,m)
   update()

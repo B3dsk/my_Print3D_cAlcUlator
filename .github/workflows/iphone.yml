@@ -2,14 +2,14 @@ name: B3D iPhone
 on:
   workflow_dispatch:
   push:
-    paths: ['ios/**', '.github/workflows/iphone.yml']
+    paths: ['index.html', 'ui.js', 'calc.js', 'style.css', 'filament.js', 'ios/**', '.github/workflows/iphone.yml']
 permissions:
   contents: read
 jobs:
   build:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: |
           mkdir -p Payload/B3D.app
           cp index.html catalog.js filament.js ui.js calc.js style.css ios/Info.plist Payload/B3D.app/
@@ -21,7 +21,7 @@ jobs:
           test -s Payload/B3D.app/AppIcon60x60@2x.png
           zip -qr B3D-unsigned.ipa Payload
           unzip -t B3D-unsigned.ipa
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: B3D-unsigned
           path: B3D-unsigned.ipa

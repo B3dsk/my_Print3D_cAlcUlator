@@ -12,10 +12,10 @@ Na PC s Pythonom 3 v dôveryhodnej súkromnej Wi-Fi spusti iPhone.cmd. V Safari 
 - Na kus zadaj gramy vrátane podpôr a čas v desatinných hodinách. Pri spoločnej podložke rozdeľ celkový čas a hmotnosť medzi kusy.
 - Materiál vrátane odpadu, elektrina, stroj a obsluha tvoria základ rezervy tlače. Dokončovanie navyšuje len cenu minút dokončovania. Doplnky a obal sa účtujú na kus.
 - Príprava a doprava sa účtujú raz. Cena bez DPH = náklady zaokrúhlené na centy / (1 − marža / 100). Marža sa vzťahuje aj na dopravu. DPH sa počíta zo zaokrúhlenej ceny bez dane. Zobrazené čiastky sa môžu pre zaokrúhlenie líšiť o centy.
-- Posledná platná kalkulácia sa ukladá lokálne podľa adresy a prehliadača. Žiadna synchronizácia. Pri file:// závisí dostupnosť úložiska od prehliadača. PDF je interné, obsahuje zisk aj náklady.
+- Posledná platná kalkulácia sa ukladá lokálne podľa adresy a prehliadača. Žiadna synchronizácia. Pri file:// závisí dostupnosť úložiska od prehliadača. Cez Ponuka / PDF vytlačíš zákaznícku ponuku bez interných nákladov a zisku.
 
 ## English
-Save Start.cmd alone. It checks main on launch and caches the calculator for offline use. Test.cmd runs 16 browser checks. For Safari use iPhone.cmd with Python 3 on a trusted private network and open the printed Wi-Fi address. Stop with Ctrl+C. Example rates only. Enter per-unit weights and decimal hours. Order setup and delivery apply once. Net price equals cost divided by one minus the margin fraction. Only the latest valid estimate is stored locally. Printed reports include profit.
+Save Start.cmd alone. It checks main on launch and caches the calculator for offline use. Test.cmd runs 16 browser checks. For Safari use iPhone.cmd with Python 3 on a trusted private network and open the printed Wi-Fi address. Stop with Ctrl+C. Example rates only. Enter per-unit weights and decimal hours. Order setup and delivery apply once. Net price equals cost divided by one minus the margin fraction. Save creates a local order snapshot. The customer printout excludes internal costs and profit.
 
 ## Filamenty • v1.2
 Klepni na názov filamentu pri modeli. Filtruj typ alebo hľadaj značku, farbu a priemer. Zobrazí sa prvých 60 zhôd, zoznam zúžiš ďalším slovom. Môžeš pridať vlastný názov a cenu. Filter „Môj cenník“ obsahuje uložené ceny na tomto zariadení. Cena sa zapamätá pri úprave €/kg aj pri prepočte ceny cievky podľa čistej hmotnosti bez obalu. Ostatné modely si ponechajú pôvodnú cenu, kým filament znova nevyberieš.
@@ -31,3 +31,14 @@ Klepni na názov filamentu pri modeli. Filtruj typ alebo hľadaj značku, farbu 
 Nad prvým modelom uprav cieľovú maržu (0 až 99,99 %) a voliteľnú rezervu zákazky (predvolene 0 %). Rezerva sa počíta raz z celkových nákladov vrátane dopravy a rezervy na náročnosť tlače. Pri nákladoch 100 €, rezerve 10 % a marži 20 % je cena bez DPH 137,50 € a plánovaný zisk 27,50 €.
 
 The optional order reserve applies once to all costs including shipping and print risk. Target margin is profit as a percentage of the selling price before VAT.
+
+## B3D Print Studio 2.0
+
+- **Kalkulácia** – čas zadaj v hodinách a minútach. Spotreba a preplach sú na kus, pre každú farbu samostatne. Percento odpadu platí aj na preplach. Ak ho už slicer zahrnul do spotreby, zadaj preplach 0 g.
+- **Materiály** – hviezdička označí obľúbený materiál. Pri výbere v modeli nájdeš filter Obľúbené. Odhady sú orientačné.
+- **Tlačiarne** – hodinová sadzba profilu je obstarávacia cena delená životnosťou v hodinách plus údržba. Elektrina sa počíta samostatne. Pre aktuálny model vyber nový profil v poli Tlačiareň.
+- **Zákazky** – Uložiť vytvorí kópiu vrátane sadzieb. Pri otvorení staršej zákazky sa do pracovnej kalkulácie načítajú aj jej sadzby. Zľava sa uplatní pri dosiahnutí celkového počtu kusov na celú cenu bez DPH po marži. Zisk v rozpise už zľavu zohľadňuje.
+- **Nastavenia** – prenos medzi zariadeniami cez súbor JSON. Pred obnovou exportuj pôvodné údaje. Obnova ich nahradí. Súbor obsahuje citlivé ceny. Pred odinštalovaním aplikácie si vytvor zálohu.
+- **Ponuka / PDF** – vo Windows vyber uloženie do PDF, na iPhone otvor náhľad tlače a použi zdieľanie. Ponuka uvádza modely, počty kusov, cenu zákazky a DPH.
+
+Version 2.0 adds local order snapshots, printer depreciation, per-color purge, volume discounts, customer quotes and manual JSON transfer. Restore replaces local data. Back up before reinstalling.

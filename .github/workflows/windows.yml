@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['Start.cmd', '.github/workflows/windows.yml']
+    paths: ['index.html', 'ui.js', 'calc.js', 'style.css', 'filament.js', 'Start.cmd', '.github/workflows/windows.yml']
 permissions:
   contents: read
 jobs:
