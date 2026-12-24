@@ -32,6 +32,12 @@ private final class Bridge: NSObject, WKScriptMessageHandler {
     }
 }
 
+private final class StudioTab: UIControl {
+    override var isHighlighted: Bool {
+        didSet { alpha = isHighlighted ? 0.55 : 1 }
+    }
+}
+
 final class Calculator: UIViewController, WKUIDelegate, WKNavigationDelegate {
     private let tabs = UIStackView()
     private var web: WKWebView!
@@ -77,7 +83,7 @@ final class Calculator: UIViewController, WKUIDelegate, WKNavigationDelegate {
         tabs.isLayoutMarginsRelativeArrangement = true
         tabs.directionalLayoutMargins = .init(top: 5, leading: 4, bottom: 3, trailing: 4)
         for (index, name) in names.enumerated() {
-            let control = UIControl()
+            let control = StudioTab()
             control.tag = index
             control.isAccessibilityElement = true
             control.accessibilityLabel = name
@@ -121,7 +127,7 @@ final class Calculator: UIViewController, WKUIDelegate, WKNavigationDelegate {
             tabs.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
             tabs.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
             tabs.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
-            tabs.heightAnchor.constraint(greaterThanOrEqualToConstant: 64),
+            tabs.heightAnchor.constraint(equalToConstant: 64),
             web.topAnchor.constraint(equalTo: safe.topAnchor),
             web.bottomAnchor.constraint(equalTo: tabs.topAnchor),
             web.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
@@ -144,8 +150,34 @@ final class Calculator: UIViewController, WKUIDelegate, WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-checkTabs") {
+            checkTabs([1, 2, 3, 4, 4, 0])
+            return
+        }
+        #endif
         if !UserDefaults.standard.bool(forKey: "intro2") { introduction() }
     }
+
+    #if targetEnvironment(simulator)
+    private func checkTabs(_ pending: [Int]) {
+        guard let index = pending.first else {
+            try? Data("OK".utf8).write(to: state.deletingLastPathComponent().appendingPathComponent("tabs.ok"))
+            return
+        }
+        view.layoutIfNeeded()
+        guard let control = tabs.arrangedSubviews[index] as? UIControl,
+              control.bounds.width >= 44, control.bounds.height >= 44,
+              let label = control.viewWithTag(100), control.bounds.contains(label.frame) else { return }
+        control.sendActions(for: .touchUpInside)
+        DispatchQueue.main.asyncAfter(deadline: .now()+0.5) { [weak self] in
+            self?.web.evaluateJavaScript("page") { result, _ in
+                guard result as? Int == index, control.accessibilityTraits.contains(.selected) else { return }
+                self?.checkTabs(Array(pending.dropFirst()))
+            }
+        }
+    }
+    #endif
 
     private func introduction() {
         let alert = UIAlertController(title: "B3D Print Studio", message: local(
@@ -164,7 +196,7 @@ final class Calculator: UIViewController, WKUIDelegate, WKNavigationDelegate {
     private func navigate(_ index: Int) {
         web.endEditing(true)
 
-        web.evaluateJavaScript("document.querySelector('[data-tab=\"\(index)\"]').click()")
+        web.evaluateJavaScript("openTab(\(index))")
     }
 
     private func message(_ text: String) {

@@ -155,9 +155,26 @@ function go(i){
  render()
  window.scrollTo(0,0)
 }
+function openTab(index){
+ if(index===page)return
+ if(picker.hasAttribute('open')){
+  notice('Najprv dokonči alebo zatvor výber filamentu.|Finish or close the filament picker first.')
+  return
+ }
+ const active=page===0?form:panel
+ const invalid=active.querySelector('input:invalid, select:invalid')
+ if(invalid){
+  const fold=invalid.closest('details')
+  if(fold)fold.open=true
+  invalid.scrollIntoView({block:'center'})
+  invalid.reportValidity()
+  return
+ }
+ go(index)
+}
 document.querySelector('nav').onclick=e=>{
  const b=e.target.closest('button')
- if(b&&form.reportValidity()&&panel.reportValidity())go(+b.dataset.tab)
+ if(b)openTab(+b.dataset.tab)
 }
 $('dock').onclick=()=>$('result').scrollIntoView({block:'start'})
 form.oninput=({target:e})=>{

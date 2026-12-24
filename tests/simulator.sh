@@ -14,14 +14,16 @@ xcrun simctl bootstatus "$id" -b
 xcrun simctl install "$id" derived/Build/Products/Release-iphonesimulator/B3D.app
 bundle=sk.b3d.printstudio
 for lang in sk en; do
-  xcrun simctl launch "$id" "$bundle" -AppleLanguages "($lang)" -intro2 YES
+  xcrun simctl launch "$id" "$bundle" -AppleLanguages "($lang)" -intro2 YES -checkTabs
   dir=$(xcrun simctl get_app_container "$id" "$bundle" data)
   for n in {1..30}; do
-    if test -s "$dir/Library/Application Support/studio-v2.json"; then break; fi
+    if test -s "$dir/Library/Application Support/tabs.ok"; then break; fi
     sleep 1
   done
   sleep 4
   xcrun simctl io "$id" screenshot "screens/$lang.png"
+  test -s "$dir/Library/Application Support/tabs.ok"
+  rm "$dir/Library/Application Support/tabs.ok"
   python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["models"][0]["qty"]==1' "$dir/Library/Application Support/studio-v2.json"
   xcrun simctl terminate "$id" "$bundle"
 done
