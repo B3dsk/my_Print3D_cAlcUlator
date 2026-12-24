@@ -137,3 +137,9 @@ summary{font-size:14px;color:var(--brand)}
  #quote span{overflow-wrap:anywhere;max-width:70%}
  #quote .row:last-child{font-size:22px;font-weight:bold}
 }
+.native nav{display:none}
+.native #dock{bottom:0}
+.native main{padding-bottom:85px}
+.native input,.native select{scroll-margin-bottom:95px}
+.native dialog{max-height:94vh}
+@media(max-height:460px){.native #dock:not([hidden]){display:none!important}}

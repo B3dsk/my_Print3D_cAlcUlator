@@ -1,69 +1,218 @@
 import UIKit
 import WebKit
 
-private var slovak: Bool {
-    Locale.preferredLanguages.first?.lowercased().split(separator: "-").first == "sk"
+private var sk: Bool { Bundle.main.preferredLocalizations.first == "sk" }
+private func local(_ slovak: String, _ english: String) -> String { sk ? slovak : english }
+
+final class App: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: nil, sessionRole: session.role)
+        config.delegateClass = StudioScene.self
+        return config
+    }
 }
 
-final class Calculator: UIViewController, WKUIDelegate, WKScriptMessageHandler {
-    private var printPage: WKWebView?
-    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.frameInfo.isMainFrame, let text = message.body as? String else { return }
-        if message.name == "backup" {
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("B3D-backup.json")
-            do {
-                try text.write(to: url, atomically: true, encoding: .utf8)
-                present(UIActivityViewController(activityItems: [url], applicationActivities: nil), animated: true)
-            } catch { NSLog("Backup failed") }
-        } else {
-            let page = WKWebView(frame: view.bounds)
-            printPage = page
-            page.navigationDelegate = self
-            page.loadHTMLString("<meta charset='utf-8'><style>body{font:18px -apple-system;padding:40px}h2{color:#146550}.row{display:flex;justify-content:space-between;padding:18px 0;border-bottom:1px solid #ddd;break-inside:avoid}span{overflow-wrap:anywhere;max-width:70%}</style>" + text, baseURL: nil)
-        }
+final class StudioScene: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = Calculator()
+        self.window = window
+        window.makeKeyAndVisible()
     }
+}
+
+private final class Bridge: NSObject, WKScriptMessageHandler {
+    weak var owner: Calculator?
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, message.frameInfo.request.url?.isFileURL == true else { return }
+        owner?.receive(message.name, message.body)
+    }
+}
+
+final class Calculator: UIViewController, WKUIDelegate, WKNavigationDelegate, UITabBarDelegate {
+    private let tabs = UITabBar()
+    private var web: WKWebView!
+    private let green = UIColor(red: 0.06, green: 0.43, blue: 0.34, alpha: 1)
+    private let state = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("studio-v2.json")
+    private var selected = 0
+    private var snapshotError = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        let config = WKWebViewConfiguration()
-        config.userContentController.add(self, name: "quote")
-        config.userContentController.add(self, name: "backup")
         view.backgroundColor = .systemBackground
-        let script = WKUserScript(source: "window.b3dLanguage = '\(slovak ? "sk" : "en")';",
-                                  injectionTime: .atDocumentStart, forMainFrameOnly: true)
-        config.userContentController.addUserScript(script)
-        let web = WKWebView(frame: view.bounds, configuration: config)
-        web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        let config = WKWebViewConfiguration()
+        let bridge = Bridge()
+        bridge.owner = self
+        for key in ["quote","backup","snapshot","tab","welcome","privacy"] {
+            config.userContentController.add(bridge, name: key)
+        }
+        let source = "window.b3dLanguage = '\(sk ? "sk" : "en")'; document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.add('native'));"
+        config.userContentController.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        if let backup = try? Data(contentsOf: state) {
+            let restore = "try { if (!localStorage.b3d_v2) localStorage.b3d_v2 = new TextDecoder().decode(Uint8Array.from(atob('\(backup.base64EncodedString())'),c=>c.charCodeAt(0))); } catch {}"
+            config.userContentController.addUserScript(WKUserScript(source: restore, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        web = WKWebView(frame: .zero, configuration: config)
         web.uiDelegate = self
-        view.addSubview(web)
+        web.navigationDelegate = self
+        web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.scrollView.keyboardDismissMode = .onDrag
+        web.isOpaque = false
+        let names = sk ? ["Kalkulácia","Materiály","Tlačiarne","Zákazky","Nastavenia"] : ["Estimate","Materials","Printers","Orders","Settings"]
+        let icons = ["function","square.3.layers.3d","printer","folder","gearshape"]
+        tabs.items = names.enumerated().map { UITabBarItem(title: $0.element, image: UIImage(systemName: icons[$0.offset]), tag: $0.offset) }
+        tabs.selectedItem = tabs.items?.first
+        tabs.delegate = self
+        tabs.tintColor = UIColor { $0.userInterfaceStyle == .dark ? .systemMint : UIColor(red: 0.06, green: 0.43, blue: 0.34, alpha: 1) }
+        for item in [web!, tabs] as [UIView] {
+            item.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(item)
+        }
+        let safe = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            tabs.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
+            tabs.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
+            tabs.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
+            tabs.heightAnchor.constraint(equalToConstant: 55),
+            web.topAnchor.constraint(equalTo: safe.topAnchor),
+            web.bottomAnchor.constraint(equalTo: tabs.topAnchor),
+            web.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
+            web.trailingAnchor.constraint(equalTo: safe.trailingAnchor)
+        ])
+        loadStudio()
+    }
+
+    private func loadStudio() {
         let root = Bundle.main.bundleURL
         web.loadFileURL(root.appendingPathComponent("index.html"), allowingReadAccessTo: root)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { loadStudio() }
+
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        let url = action.request.url
+        decisionHandler(url?.isFileURL == true && url?.lastPathComponent == "index.html" ? .allow : .cancel)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if !UserDefaults.standard.bool(forKey: "intro2") { introduction() }
+    }
+
+    private func introduction() {
+        let alert = UIAlertController(title: "B3D Print Studio", message: local(
+            "1. Skontroluj sadzbu práce, elektrinu a DPH.\n\n2. Vyber tlačiareň a filament. Zadaj gramy a čas na jeden kus.\n\n3. Skontroluj maržu a zdieľaj ponuku. Ukážkové ceny si uprav. Zákazky zostávajú v zariadení.",
+            "1. Check labor, energy and VAT rates.\n\n2. Choose a printer and filament. Enter grams and time per unit.\n\n3. Check margin and share a quote. Adjust example rates. Orders stay on this device."), preferredStyle: .alert)
+        for (i,title) in [(4,local("Nastaviť sadzby","Set rates")),(0,local("Začať počítať","Start estimate"))] {
+            alert.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in
+                UserDefaults.standard.set(true, forKey: "intro2")
+                self?.navigate(i)
+            })
+        }
+        present(alert, animated: true)
+    }
+
+    func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) { navigate(item.tag) }
+    private func navigate(_ index: Int) {
+        web.endEditing(true)
+        tabs.selectedItem = tabs.items?[selected]
+        web.evaluateJavaScript("document.querySelector('[data-tab=\"\(index)\"]').click()")
+    }
+
+    private func message(_ text: String) {
+        let dialog = UIAlertController(title: "B3D", message: text, preferredStyle: .alert)
+        dialog.addAction(UIAlertAction(title: "OK", style: .default))
+        present(dialog, animated: true)
+    }
+
+    func receive(_ key: String, _ body: Any) {
+        do {
+            switch key {
+            case "tab":
+                guard let i = body as? Int, (0..<5).contains(i) else { return }
+                selected = i
+                tabs.selectedItem = tabs.items?[i]
+            case "welcome": introduction()
+            case "privacy":
+                message(local("Bez účtu, reklamy, analytiky a sledovania. Výpočty a zálohy sa ukladajú v zariadení a môžu byť súčasťou systémovej zálohy. Pri zdieľaní vyberáš príjemcu ty. JSON obsahuje aj interné ceny. Odinštalovanie vymaže lokálne dáta. Exportované súbory spravuješ samostatne.",
+                              "No account, ads, analytics or tracking. Calculations and backups are stored on your device and may be included in system backups. You choose recipients when sharing. JSON includes internal prices. Uninstalling removes local data. Manage exported files separately."))
+            case "snapshot":
+                guard let value = body as? String else { return }
+                try FileManager.default.createDirectory(at: state.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try Data(value.utf8).write(to: state, options: [.atomic,.completeFileProtection])
+            case "backup":
+                guard let value = body as? String else { return }
+                try share(Data(value.utf8), "B3D-backup.json")
+            case "quote":
+                guard let lines = body as? [[String]], lines.allSatisfy({ $0.count == 2 }) else { return }
+                try share(quote(lines), "B3D-\(local("Ponuka","Quote")).pdf")
+            default: break
+            }
+        } catch {
+            if key == "snapshot" && snapshotError { return }
+            snapshotError = key == "snapshot"
+            message(local("Súbor sa nepodarilo uložiť. Skontroluj voľné miesto.","Could not save file. Check available storage."))
+        }
+    }
+
+    private func share(_ data: Data, _ name: String) throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appendingPathComponent(name)
+        try data.write(to: url, options: [.atomic,.completeFileProtection])
+        let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        sheet.popoverPresentationController?.sourceView = tabs
+        sheet.completionWithItemsHandler = { _,_,_,_ in try? FileManager.default.removeItem(at: dir) }
+        present(sheet, animated: true)
+    }
+
+    private func quote(_ lines: [[String]]) -> Data {
+        let bounds = CGRect(x: 0,y: 0,width: 595,height: 842)
+        return UIGraphicsPDFRenderer(bounds: bounds).pdfData { context in
+            var y: CGFloat = 0
+            var page = 0
+            func draw(_ text: String, _ x: CGFloat, _ top: CGFloat, _ width: CGFloat,
+                      _ size: CGFloat, _ color: UIColor, right: Bool = false) {
+                let style = NSMutableParagraphStyle()
+                style.alignment = right ? .right : .left
+                style.lineBreakMode = .byCharWrapping
+                (text as NSString).draw(in: CGRect(x:x,y:top,width:width,height:90), withAttributes:[
+                    .font:UIFont.systemFont(ofSize:size,weight:.medium),.foregroundColor:color,.paragraphStyle:style])
+            }
+            func start() {
+                context.beginPage()
+                page += 1
+                draw("B3D   /   Print Studio",40,40,300,17,green)
+                draw(DateFormatter.localizedString(from:Date(),dateStyle:.medium,timeStyle:.none),320,40,235,13,.darkGray,right:true)
+                draw(local("Cenová ponuka","Quotation"),40,86,515,28,.black)
+                draw("B3D   •   \(page)",40,792,515,11,.darkGray,right:true)
+                y = 150
+            }
+            start()
+            for (i,line) in lines.enumerated() {
+                let total = i == lines.count-1
+                let h: CGFloat = i >= lines.count-3 ? 46 : 70
+                if y+h > 760 || (i == lines.count-3 && y+138 > 760) { start() }
+                context.cgContext.setFillColor((total ? green : UIColor(white:0.91, alpha:1)).cgColor)
+                context.cgContext.fill(CGRect(x:40,y:y,width:515,height:total ? h : 1))
+                let label = line[0].components(separatedBy:.newlines).joined(separator:" ")
+                draw(label,50,y+11,300,15,total ? .white : .black)
+                draw(line[1],350,y+11,195,15,total ? .white : .black,right:true)
+                y += h
+            }
+        }
     }
 
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
         let dialog = UIAlertController(title: "B3D", message: message, preferredStyle: .alert)
-        dialog.addAction(UIAlertAction(title: slovak ? "Zrušiť" : "Cancel", style: .cancel) { _ in completionHandler(false) })
+        dialog.addAction(UIAlertAction(title: local("Zrušiť","Cancel"), style: .cancel) { _ in completionHandler(false) })
         dialog.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
         present(dialog, animated: true)
-    }
-}
-
-extension Calculator: WKNavigationDelegate {
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        let printer = UIPrintInteractionController.shared
-        printer.printFormatter = webView.viewPrintFormatter()
-        printer.present(animated: true) { [weak self] _, _, _ in self?.printPage = nil }
-    }
-}
-
-final class App: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        window = UIWindow(frame: UIScreen.main.bounds)
-        window?.rootViewController = Calculator()
-        window?.makeKeyAndVisible()
-        return true
     }
 }
 UIApplicationMain(CommandLine.argc, CommandLine.unsafeArgv, nil, NSStringFromClass(App.self))

@@ -2,23 +2,34 @@ name: B3D iPhone
 on:
   workflow_dispatch:
   push:
-    paths: ['index.html', 'ui.js', 'calc.js', 'style.css', 'filament.js', 'ios/**', '.github/workflows/iphone.yml']
+    branches: [main]
+    paths: ['index.html', '*.js', 'style.css', 'ios/**', 'B3D.xcodeproj/**', '.github/workflows/iphone.yml']
 permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v6
-      - run: |
-          mkdir -p Payload/B3D.app
-          cp index.html catalog.js filament.js ui.js calc.js style.css ios/Info.plist Payload/B3D.app/
-          xcrun --sdk iphoneos swiftc -swift-version 5 -target arm64-apple-ios15.0 -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" ios/main.swift -o Payload/B3D.app/B3D
-          xcrun actool ios/Assets.xcassets --compile Payload/B3D.app --platform iphoneos --minimum-deployment-target 15.0 --target-device iphone --app-icon AppIcon --output-partial-info-plist icons.plist
-          /usr/libexec/PlistBuddy -c "Merge icons.plist" Payload/B3D.app/Info.plist
-          plutil -extract CFBundleIcons.CFBundlePrimaryIcon xml1 -o - Payload/B3D.app/Info.plist
-          test -s Payload/B3D.app/Assets.car
-          test -s Payload/B3D.app/AppIcon60x60@2x.png
+      - name: Choose Xcode and validate inputs
+        run: |
+          set -eu
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          if [ -n "$xcode" ]; then sudo xcode-select -s "$xcode/Contents/Developer"; fi
+          xcodebuild -version
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          test "${sdk%%.*}" -ge 26
+          plutil -lint ios/Info.plist ios/PrivacyInfo.xcprivacy B3D.xcodeproj/project.pbxproj
+      - name: Build unsigned device app
+        run: |
+          xcodebuild -project B3D.xcodeproj -scheme B3D -configuration Release -destination 'generic/platform=iOS' -derivedDataPath derived CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R derived/Build/Products/Release-iphoneos/B3D.app Payload/
+          cd Payload/B3D.app
+          for file in B3D Assets.car PrivacyInfo.xcprivacy index.html ui.js calc.js catalog.js filament.js style.css; do test -s "$file"; done
+          plutil -extract CFBundleIcons.CFBundlePrimaryIcon xml1 -o - Info.plist
+          plutil -extract DTSDKName raw Info.plist
+          cd ../..
           zip -qr B3D-unsigned.ipa Payload
           unzip -t B3D-unsigned.ipa
       - uses: actions/upload-artifact@v6

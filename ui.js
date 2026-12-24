@@ -74,7 +74,10 @@ function modelCard(m,i){
  ${fields(m,['print','post'])}
  ${fold('Práca a dokončovanie|Labor and finishing',fields(m,['prep','minutes','extra',...(m.parts.length?[]:['purge'])]))}</section>`
 }
+const native=window.webkit?.messageHandlers
+let snapshotTimer
 function render(){
+ native?.tab?.postMessage(page)
  init()
  document.documentElement.lang=english?'en':'sk'
  document.querySelector('nav').innerHTML=pages.map((l,i)=>`<button data-tab="${i}" aria-pressed="${page===i}"><svg viewBox="0 0 24 24"><path d="${paths[i]}"/></svg>${t(l)}</button>`).join('')
@@ -124,7 +127,12 @@ function update(){
  })
  $('pdf').disabled=false
  persisted=false
- try{localStorage.b3d_v2=JSON.stringify(data);persisted=true;$('status').textContent=t('Uložené v tomto prehliadači • Predvolené sadzby sú ilustračné.|Saved in this browser • Default rates are illustrative.')}catch{$('status').textContent=t('Ukladanie nedostupné|Storage unavailable')}
+ try{localStorage.b3d_v2=JSON.stringify(data);persisted=true;
+ if(native?.snapshot){
+  clearTimeout(snapshotTimer)
+  snapshotTimer=setTimeout(()=>native.snapshot.postMessage(localStorage.b3d_v2),350)
+ }
+ $('status').textContent=t('Uložené v tomto prehliadači • Predvolené sadzby sú ilustračné.|Saved in this browser • Default rates are illustrative.')}catch{$('status').textContent=t('Ukladanie nedostupné|Storage unavailable')}
  return true
 }
 const panel=$('panel')
@@ -243,6 +251,11 @@ function renderPanel(){
   ${fold('Náročnosť tlače (%)|Print difficulty (%)',fields(r,levels.map((_,i)=>'print'+i)))}
   ${fold('Postproces (%)|Finishing (%)',fields(r,levels.map((_,i)=>'post'+i)))}
   <section><h3>${t('Záloha a prenos|Backup and transfer')}</h3><p>${t('Záloha obsahuje interné ceny aj zákazky. Obnova nahradí údaje zariadenia.|Backup includes internal prices and jobs. Restore replaces device data.')}</p>${button('export','Export JSON|Export JSON')}<input type="file" id="import" accept=".json,application/json"></section>`
+  if(native?.privacy){
+   panel.insertAdjacentHTML('beforeend','<section>'+button('privacy','Ochrana súkromia|Privacy')+button('intro','Sprievodca|Quick guide')+'</section>')
+   $('privacy').onclick=()=>native.privacy.postMessage(true)
+   $('intro').onclick=()=>native.welcome.postMessage(true)
+  }
   panel.oninput=({target:e})=>{if(e.name){r[e.name]=+e.value;update()}}
   $('export').onclick=exportData
   $('import').onchange=importData
@@ -297,7 +310,7 @@ $('pdf').onclick=()=>{
  const lines=data.models.map((m,i)=>[m.name||'Model '+(i+1),m.qty+t(' ks| units')])
  lines.push([t('Cena bez DPH|Net price'),money(a.net)],['DPH / VAT',money(a.tax)],[t('Celkom s DPH|Total incl. VAT'),money(a.total)])
  $('quote').innerHTML='<h2>B3D · Print Studio</h2><h1>'+t('Cenová ponuka|Quotation')+'</h1><p>'+new Date().toLocaleDateString(document.documentElement.lang)+'</p>'+lines.map(([k,v])=>'<div class="row"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>').join('')
- if(window.webkit?.messageHandlers?.quote)return window.webkit.messageHandlers.quote.postMessage($('quote').innerHTML)
+ if(window.webkit?.messageHandlers?.quote)return window.webkit.messageHandlers.quote.postMessage(lines)
  window.print()
 }
 render()
