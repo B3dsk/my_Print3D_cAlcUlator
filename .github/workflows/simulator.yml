@@ -1,0 +1,19 @@
+name: B3D simulator
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/simulator.yml', 'tests/simulator.sh']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: macos-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash tests/simulator.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: iPhone-screens
+          path: screens
