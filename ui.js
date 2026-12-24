@@ -250,7 +250,7 @@ function renderPanel(){
   panel.innerHTML=`<section><h3>${t('Sadzby a dane|Rates and taxes')}</h3>${fields(r,['wage','energy','waste','vat','machine','watts'])}</section>
   ${fold('Náročnosť tlače (%)|Print difficulty (%)',fields(r,levels.map((_,i)=>'print'+i)))}
   ${fold('Postproces (%)|Finishing (%)',fields(r,levels.map((_,i)=>'post'+i)))}
-  <section><h3>${t('Záloha a prenos|Backup and transfer')}</h3><p>${t('Záloha obsahuje interné ceny aj zákazky. Obnova nahradí údaje zariadenia.|Backup includes internal prices and jobs. Restore replaces device data.')}</p>${button('export','Export JSON|Export JSON')}<input type="file" id="import" accept=".json,application/json"></section>`
+  <section><h3>${t('Záloha a prenos|Backup and transfer')}</h3><p>${t('Záloha obsahuje interné ceny aj zákazky. Obnova nahradí údaje zariadenia.|Backup includes internal prices and jobs. Restore replaces device data.')}</p>${button('export','Export JSON|Export JSON')}<label class="restore">${t('Obnoviť zo zálohy|Restore backup')}<input type="file" id="import" accept=".json,application/json"></label></section>`
   if(native?.privacy){
    panel.insertAdjacentHTML('beforeend','<section>'+button('privacy','Ochrana súkromia|Privacy')+button('intro','Sprievodca|Quick guide')+'</section>')
    $('privacy').onclick=()=>native.privacy.postMessage(true)

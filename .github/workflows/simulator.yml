@@ -2,7 +2,7 @@ name: B3D simulator
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/simulator.yml', 'tests/simulator.sh']
+    paths: ['ios/main.swift', '.github/workflows/simulator.yml', 'tests/simulator.sh']
 permissions:
   contents: read
 jobs:

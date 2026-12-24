@@ -32,18 +32,26 @@ private final class Bridge: NSObject, WKScriptMessageHandler {
     }
 }
 
-final class Calculator: UIViewController, WKUIDelegate, WKNavigationDelegate, UITabBarDelegate {
-    private let tabs = UITabBar()
+final class Calculator: UIViewController, WKUIDelegate, WKNavigationDelegate {
+    private let tabs = UIStackView()
     private var web: WKWebView!
     private let green = UIColor(red: 0.06, green: 0.43, blue: 0.34, alpha: 1)
     private let state = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("studio-v2.json")
-    private var selected = 0
+    private func highlight(_ index: Int) {
+        for item in tabs.arrangedSubviews {
+            let active = item.tag == index
+            item.tintColor = active ? UIColor { $0.userInterfaceStyle == .dark ? .systemMint : UIColor(red:0.06,green:0.43,blue:0.34,alpha:1) } : .secondaryLabel
+            item.backgroundColor = active ? item.tintColor.withAlphaComponent(0.13) : .clear
+            item.accessibilityTraits = active ? [.button, .selected] : .button
+            (item.viewWithTag(100) as? UILabel)?.textColor = item.tintColor
+        }
+    }
     private var snapshotError = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(red:0.09,green:0.15,blue:0.14,alpha:1) : .white }
         let config = WKWebViewConfiguration()
         let bridge = Bridge()
         bridge.owner = self
@@ -64,10 +72,46 @@ final class Calculator: UIViewController, WKUIDelegate, WKNavigationDelegate, UI
         web.isOpaque = false
         let names = sk ? ["Kalkulácia","Materiály","Tlačiarne","Zákazky","Nastavenia"] : ["Estimate","Materials","Printers","Orders","Settings"]
         let icons = ["function","square.3.layers.3d","printer","folder","gearshape"]
-        tabs.items = names.enumerated().map { UITabBarItem(title: $0.element, image: UIImage(systemName: icons[$0.offset]), tag: $0.offset) }
-        tabs.selectedItem = tabs.items?.first
-        tabs.delegate = self
-        tabs.tintColor = UIColor { $0.userInterfaceStyle == .dark ? .systemMint : UIColor(red: 0.06, green: 0.43, blue: 0.34, alpha: 1) }
+        tabs.axis = .horizontal
+        tabs.distribution = .fillEqually
+        tabs.isLayoutMarginsRelativeArrangement = true
+        tabs.directionalLayoutMargins = .init(top: 5, leading: 4, bottom: 3, trailing: 4)
+        for (index, name) in names.enumerated() {
+            let control = UIControl()
+            control.tag = index
+            control.isAccessibilityElement = true
+            control.accessibilityLabel = name
+            control.layer.cornerRadius = 14
+            control.layer.cornerCurve = .continuous
+            let icon = UIImageView(image: UIImage(systemName: icons[index]))
+            icon.contentMode = .scaleAspectFit
+            let title = UILabel()
+            title.tag = 100
+            title.text = name
+            title.textAlignment = .center
+            title.font = .systemFont(ofSize: 11, weight: .semibold)
+            title.adjustsFontSizeToFitWidth = true
+            title.minimumScaleFactor = 0.72
+            for child in [icon, title] as [UIView] {
+                child.translatesAutoresizingMaskIntoConstraints = false
+                child.isUserInteractionEnabled = false
+                control.addSubview(child)
+            }
+            NSLayoutConstraint.activate([
+                icon.centerXAnchor.constraint(equalTo: control.centerXAnchor),
+                icon.topAnchor.constraint(equalTo: control.topAnchor, constant: 7),
+                icon.heightAnchor.constraint(equalToConstant: 22),
+                icon.widthAnchor.constraint(equalToConstant: 26),
+                title.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 4),
+                title.leadingAnchor.constraint(equalTo: control.leadingAnchor, constant: 2),
+                title.trailingAnchor.constraint(equalTo: control.trailingAnchor, constant: -2),
+                title.heightAnchor.constraint(equalToConstant: 16),
+                title.bottomAnchor.constraint(lessThanOrEqualTo: control.bottomAnchor, constant: -6)
+            ])
+            control.addAction(UIAction { [weak self] _ in self?.navigate(index) }, for: .touchUpInside)
+            tabs.addArrangedSubview(control)
+        }
+        highlight(0)
         for item in [web!, tabs] as [UIView] {
             item.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(item)
@@ -77,7 +121,7 @@ final class Calculator: UIViewController, WKUIDelegate, WKNavigationDelegate, UI
             tabs.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
             tabs.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
             tabs.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
-            tabs.heightAnchor.constraint(equalToConstant: 55),
+            tabs.heightAnchor.constraint(greaterThanOrEqualToConstant: 64),
             web.topAnchor.constraint(equalTo: safe.topAnchor),
             web.bottomAnchor.constraint(equalTo: tabs.topAnchor),
             web.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
@@ -116,10 +160,10 @@ final class Calculator: UIViewController, WKUIDelegate, WKNavigationDelegate, UI
         present(alert, animated: true)
     }
 
-    func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) { navigate(item.tag) }
+
     private func navigate(_ index: Int) {
         web.endEditing(true)
-        tabs.selectedItem = tabs.items?[selected]
+
         web.evaluateJavaScript("document.querySelector('[data-tab=\"\(index)\"]').click()")
     }
 
@@ -134,8 +178,7 @@ final class Calculator: UIViewController, WKUIDelegate, WKNavigationDelegate, UI
             switch key {
             case "tab":
                 guard let i = body as? Int, (0..<5).contains(i) else { return }
-                selected = i
-                tabs.selectedItem = tabs.items?[i]
+                highlight(i)
             case "welcome": introduction()
             case "privacy":
                 message(local("Bez účtu, reklamy, analytiky a sledovania. Výpočty a zálohy sa ukladajú v zariadení a môžu byť súčasťou systémovej zálohy. Pri zdieľaní vyberáš príjemcu ty. JSON obsahuje aj interné ceny. Odinštalovanie vymaže lokálne dáta. Exportované súbory spravuješ samostatne.",
